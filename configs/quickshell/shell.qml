@@ -146,7 +146,10 @@ PanelWindow {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Hyprland.dispatch("exec ~/.local/bin/hypr-launcher.sh")
+                        onClicked: {
+                            actionProc.exec("/home/moonxplor/.local/bin/hypr-launcher.sh");
+                            Hyprland.dispatch("exec /home/moonxplor/.local/bin/hypr-launcher.sh");
+                        }
                     }
                 }
 
@@ -475,7 +478,34 @@ PanelWindow {
                     }
                 }
 
-                // 7. Power / Leave Pill
+                // 7. Clipboard Quick Launcher
+                Rectangle {
+                    width: 26
+                    height: 24
+                    radius: 6
+                    color: "#253438"
+                    border.color: "#30a7c080"
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰅍"
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 13
+                        color: "#7fbbb3"
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            actionProc.exec("/home/moonxplor/.local/bin/hypr-clipboard.sh");
+                            Hyprland.dispatch("exec /home/moonxplor/.local/bin/hypr-clipboard.sh");
+                        }
+                    }
+                }
+
+                // 8. Power / Leave Pill
                 Rectangle {
                     width: 26
                     height: 24

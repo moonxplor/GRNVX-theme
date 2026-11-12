@@ -24,6 +24,7 @@ window#waybar {
 #network,
 #battery,
 #tray,
+#custom-clipboard,
 #custom-power {
   background: rgba(18, 54, 34, 0.40);
   color: #7ea863;
@@ -36,14 +37,14 @@ window#waybar {
 }
 
 #custom-garuda {
-  color: #7ea863;
+  color: #388e3c;
   font-size: 15px;
   padding: 4px 10px;
   border: 1px solid #7ea863;
 }
 
 #custom-garuda:hover {
-  background: #7ea863;
+  background: #388e3c;
   color: #1e2326;
 }
 
@@ -103,6 +104,11 @@ window#waybar {
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   animation-direction: alternate;
+}
+
+#custom-clipboard {
+  color: #7fbbb3;
+  padding: 4px 10px;
 }
 
 #custom-power {

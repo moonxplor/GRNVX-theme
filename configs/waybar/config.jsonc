@@ -23,6 +23,7 @@
     "network",
     "battery",
     "tray",
+    "custom/clipboard",
     "custom/power"
   ],
 
@@ -99,6 +100,13 @@
   "tray": {
     "icon-size": 16,
     "spacing": 8
+  },
+
+  "custom/clipboard": {
+    "format": "󰅍",
+    "tooltip": true,
+    "tooltip-format": "Clipboard Manager",
+    "on-click": "/home/moonxplor/.local/bin/hypr-clipboard.sh"
   },
 
   "custom/power": {

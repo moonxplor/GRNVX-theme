@@ -135,6 +135,38 @@ def adapt_to_wallpaper(wallpaper_path):
             t_norm["border"]["color"]["custom"] = elem_border_hex
             t_norm["border"]["color"]["alpha"] = 0.85
 
+        if "configurationOverrides" in wb_data["globalSettings"]:
+            cfg_ov = wb_data["globalSettings"]["configurationOverrides"]
+            if "overrides" not in cfg_ov:
+                cfg_ov["overrides"] = {}
+            cfg_ov["overrides"]["AppLauncher"] = {
+                "normal": {
+                    "foregroundColor": {
+                        "enabled": True,
+                        "lightnessValue": 0.5,
+                        "saturationValue": 0.5,
+                        "alpha": 1,
+                        "systemColor": "textColor",
+                        "systemColorSet": "Window",
+                        "custom": "#388e3c",
+                        "list": ["#ED8796", "#A6DA95", "#EED49F", "#8AADF4", "#F5BDE6", "#8BD5CA", "#f5a97f"],
+                        "followColor": 0,
+                        "saturationEnabled": False,
+                        "lightnessEnabled": False,
+                        "animation": {"enabled": False, "interval": 3000, "smoothing": 800},
+                        "sourceType": 1
+                    }
+                }
+            }
+            if "associations" not in cfg_ov:
+                cfg_ov["associations"] = []
+            if not any(a.get("id") == 37 for a in cfg_ov["associations"]):
+                cfg_ov["associations"].append({
+                    "id": 37,
+                    "name": "org.kde.plasma.kickoff",
+                    "presets": ["AppLauncher"]
+                })
+
         if "nativePanel" in wb_data["globalSettings"]:
             wb_data["globalSettings"]["nativePanel"]["background"]["enabled"] = True
             wb_data["globalSettings"]["nativePanel"]["background"]["opacity"] = 0

@@ -1,10 +1,27 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Hyprland Application Launcher Dispatcher
-# Supports rofi, wofi, plasmawindowed, and krunner fallbacks
+# Toggles the Quickshell squared app launcher popup via IPC, with fallbacks
 # ==============================================================================
 
 export PATH="/home/moonxplor/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+
+# Primary: Toggle native Quickshell squared app launcher overlay
+if command -v qs >/dev/null 2>&1; then
+    if pgrep -x quickshell >/dev/null 2>&1; then
+        if qs ipc call launcher toggle >/dev/null 2>&1; then
+            exit 0
+        fi
+    else
+        nohup quickshell >/dev/null 2>&1 &
+        for _ in 1 2 3 4 5 6 7 8 9 10; do
+            sleep 0.15
+            if qs ipc call launcher toggle >/dev/null 2>&1; then
+                exit 0
+            fi
+        done
+    fi
+fi
 
 if command -v rofi >/dev/null 2>&1; then
     if pgrep -x rofi >/dev/null 2>&1; then
@@ -20,15 +37,6 @@ if command -v wofi >/dev/null 2>&1; then
         pkill -x wofi
     else
         wofi --show drun
-    fi
-    exit 0
-fi
-
-if command -v plasmawindowed >/dev/null 2>&1; then
-    if pgrep -f "plasmawindowed.*kickoff" >/dev/null 2>&1; then
-        pkill -f "plasmawindowed.*kickoff"
-    else
-        plasmawindowed org.kde.plasma.kickoff &
     fi
     exit 0
 fi

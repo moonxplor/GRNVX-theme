@@ -1,157 +1,174 @@
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Widgets
+import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 
-PanelWindow {
-    id: root
+ShellRoot {
+    id: shellRoot
 
-    // System status properties
-    property int volume: 100
-    property bool isMuted: false
-    property int brightness: 100
-    property int batteryCapacity: 100
-    property string batteryStatus: "Discharging"
-    property string wifiSsid: "Offline"
-
-    // Process to poll system status (volume, brightness, battery, wifi)
-    Process {
-        id: statusProc
-        command: ["/home/moonxplor/.local/bin/hypr-status.sh"]
-        running: true
-        stdout: SplitParser {
-            onRead: data => {
-                var p = data.trim().split("|");
-                if (p.length >= 6) {
-                    root.volume = parseInt(p[0]) || 0;
-                    root.isMuted = p[1] === "true";
-                    root.brightness = parseInt(p[2]) || 0;
-                    root.batteryCapacity = parseInt(p[3]) || 0;
-                    root.batteryStatus = p[4];
-                    root.wifiSsid = p[5];
-                }
-            }
+    function toggleLauncher() {
+        launcherOverlay.visible = !launcherOverlay.visible;
+        if (launcherOverlay.visible) {
+            powerMenu.visible = false;
+            launcherOverlay.resetAndFocus();
         }
     }
 
-    Timer {
-        id: statusTimer
-        interval: 2500
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            if (!statusProc.running) statusProc.running = true;
+    IpcHandler {
+        target: "launcher"
+        function toggle() {
+            shellRoot.toggleLauncher();
         }
     }
 
-    // Process to run system actions reliably without shell path issues
-    Process {
-        id: actionProc
-        command: ["sh", "-c", "echo"]
-        function exec(cmd) {
-            command = ["sh", "-c", cmd];
-            running = true;
-        }
-    }
+    PanelWindow {
+        id: root
 
-    // Function to dynamically get open application logos for each workspace
-    function getAppLogos(wsId) {
-        try {
-            if (!Hyprland.clients || !Hyprland.clients.values) return "";
-            var icons = [];
-            var seen = {};
-            for (var i = 0; i < Hyprland.clients.values.length; i++) {
-                var client = Hyprland.clients.values[i];
-                if (client && client.workspace && client.workspace.id === wsId) {
-                    var cls = (client.class || "").toLowerCase();
-                    var icon = "";
-                    if (cls.indexOf("kitty") !== -1) icon = "󰄛";
-                    else if (cls.indexOf("discord") !== -1) icon = "󰙯";
-                    else if (cls.indexOf("brave") !== -1 || cls.indexOf("firefox") !== -1 || cls.indexOf("browser") !== -1) icon = "󰈹";
-                    else if (cls.indexOf("thunar") !== -1) icon = "󰉋";
-                    else if (cls.indexOf("code") !== -1) icon = "󰆍";
-                    else if (cls.indexOf("telegram") !== -1 || cls.indexOf("whatsapp") !== -1) icon = "󰖣";
-                    else if (cls.indexOf("spotify") !== -1) icon = "󰓇";
-                    else icon = "󰖲";
+        // System status properties
+        property int volume: 100
+        property bool isMuted: false
+        property int brightness: 100
+        property int batteryCapacity: 100
+        property string batteryStatus: "Discharging"
+        property string wifiSsid: "Offline"
 
-                    if (icon && !seen[icon]) {
-                        seen[icon] = true;
-                        icons.push(icon);
+        // Process to poll system status (volume, brightness, battery, wifi)
+        Process {
+            id: statusProc
+            command: ["/home/moonxplor/.local/bin/hypr-status.sh"]
+            running: true
+            stdout: SplitParser {
+                onRead: data => {
+                    var p = data.trim().split("|");
+                    if (p.length >= 6) {
+                        root.volume = parseInt(p[0]) || 0;
+                        root.isMuted = p[1] === "true";
+                        root.brightness = parseInt(p[2]) || 0;
+                        root.batteryCapacity = parseInt(p[3]) || 0;
+                        root.batteryStatus = p[4];
+                        root.wifiSsid = p[5];
                     }
                 }
             }
-            return icons.length > 0 ? " " + icons.join(" ") : "";
-        } catch (e) {
-            return "";
         }
-    }
-    
-    // Top bar positioning
-    anchors {
-        top: true
-        left: true
-        right: true
-    }
-    
-    implicitHeight: 38
-    exclusiveZone: 38
-    color: "transparent"
 
-    // Floating Glass Pill Container
-    Rectangle {
-        id: barPill
-        anchors.fill: parent
-        anchors.topMargin: 4
-        anchors.bottomMargin: 2
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
+        Timer {
+            id: statusTimer
+            interval: 2500
+            running: true
+            repeat: true
+            triggeredOnStart: true
+            onTriggered: {
+                if (!statusProc.running) statusProc.running = true;
+            }
+        }
 
-        color: "#c0232a2e" // Everforest dark translucent
-        radius: 12
-        border.color: "#60a7c080" // Soft green accent border
-        border.width: 1
+        // Process to run system actions reliably without shell path issues
+        Process {
+            id: actionProc
+            command: ["sh", "-c", "echo"]
+            function exec(cmd) {
+                command = ["sh", "-c", cmd];
+                running = true;
+            }
+        }
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 8
-            anchors.rightMargin: 8
-            spacing: 6
+        // Function to dynamically get open application logos for each workspace
+        function getAppLogos(wsId) {
+            try {
+                if (!Hyprland.clients || !Hyprland.clients.values) return "";
+                var icons = [];
+                var seen = {};
+                for (var i = 0; i < Hyprland.clients.values.length; i++) {
+                    var client = Hyprland.clients.values[i];
+                    if (client && client.workspace && client.workspace.id === wsId) {
+                        var cls = (client.class || "").toLowerCase();
+                        var icon = "";
+                        if (cls.indexOf("kitty") !== -1) icon = "󰄛";
+                        else if (cls.indexOf("discord") !== -1) icon = "󰙯";
+                        else if (cls.indexOf("brave") !== -1 || cls.indexOf("firefox") !== -1 || cls.indexOf("browser") !== -1) icon = "󰈹";
+                        else if (cls.indexOf("thunar") !== -1) icon = "󰉋";
+                        else if (cls.indexOf("code") !== -1) icon = "󰆍";
+                        else if (cls.indexOf("telegram") !== -1 || cls.indexOf("whatsapp") !== -1) icon = "󰖣";
+                        else if (cls.indexOf("spotify") !== -1) icon = "󰓇";
+                        else icon = "󰖲";
 
-            // =============================================================
-            // Left: Garuda Eagle Launcher + Workspaces (1 - 7)
-            // =============================================================
-            RowLayout {
-                spacing: 5
-
-                // Official Garuda Eagle Launcher Icon
-                Rectangle {
-                    width: 28
-                    height: 24
-                    radius: 6
-                    color: "#253438"
-                    border.color: "#40a7c080"
-                    border.width: 1
-
-                    Image {
-                        anchors.centerIn: parent
-                        width: 18
-                        height: 18
-                        source: "/home/moonxplor/Downloads/garuda-theme/icons/garuda-eagle.png"
-                        fillMode: Image.PreserveAspectFit
-                        smooth: true
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            actionProc.exec("/home/moonxplor/.local/bin/hypr-launcher.sh");
-                            Hyprland.dispatch("exec /home/moonxplor/.local/bin/hypr-launcher.sh");
+                        if (icon && !seen[icon]) {
+                            seen[icon] = true;
+                            icons.push(icon);
                         }
                     }
                 }
+                return icons.length > 0 ? " " + icons.join(" ") : "";
+            } catch (e) {
+                return "";
+            }
+        }
+
+        // Top bar positioning
+        anchors {
+            top: true
+            left: true
+            right: true
+        }
+
+        implicitHeight: 38
+        exclusiveZone: 38
+        color: "transparent"
+
+        // Floating Glass Pill Container
+        Rectangle {
+            id: barPill
+            anchors.fill: parent
+            anchors.topMargin: 4
+            anchors.bottomMargin: 2
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+
+            color: "#c0232a2e" // Everforest dark translucent
+            radius: 12
+            border.color: "#60a7c080" // Soft green accent border
+            border.width: 1
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                spacing: 6
+
+                // =============================================================
+                // Left: Garuda Eagle Launcher + Workspaces (1 - 7)
+                // =============================================================
+                RowLayout {
+                    spacing: 5
+
+                    // Official Garuda Eagle Launcher Icon
+                    Rectangle {
+                        width: 28
+                        height: 24
+                        radius: 6
+                        color: launcherOverlay.visible ? "#35a7c080" : "#253438"
+                        border.color: launcherOverlay.visible ? "#a7c080" : "#40a7c080"
+                        border.width: 1
+
+                        Image {
+                            anchors.centerIn: parent
+                            width: 18
+                            height: 18
+                            source: "/home/moonxplor/Downloads/garuda-theme/icons/garuda-eagle.png"
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: shellRoot.toggleLauncher()
+                        }
+                    }
 
                 // Workspace Pills Repeater: Dynamically shows open & active workspaces
                 Repeater {
@@ -611,6 +628,346 @@ PanelWindow {
                                 Hyprland.dispatch("exec " + modelData.cmd);
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+    }
+
+    // =========================================================================
+    // Squared Application Launcher Popup with Search Bar (460x460)
+    // =========================================================================
+    PanelWindow {
+        id: launcherOverlay
+        visible: false
+        anchors {
+            top: true
+            bottom: true
+            left: true
+            right: true
+        }
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        color: "#45000000"
+
+        property string searchQuery: ""
+        property int selectedIndex: 0
+
+        readonly property var allApps: {
+            var raw = DesktopEntries.applications.values || [];
+            var list = [];
+            for (var i = 0; i < raw.length; i++) {
+                var entry = raw[i];
+                if (entry && !entry.noDisplay && entry.name && entry.name.length > 0) {
+                    list.push(entry);
+                }
+            }
+            list.sort(function(a, b) {
+                return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+            });
+            return list;
+        }
+
+        readonly property var filteredApps: {
+            var q = launcherOverlay.searchQuery.trim().toLowerCase();
+            var apps = launcherOverlay.allApps;
+            if (q.length === 0) return apps;
+
+            var prefixMatches = [];
+            var nameMatches = [];
+            var otherMatches = [];
+
+            for (var i = 0; i < apps.length; i++) {
+                var a = apps[i];
+                var name = (a.name || "").toLowerCase();
+                var gen = (a.genericName || "").toLowerCase();
+                var comment = (a.comment || "").toLowerCase();
+                var cats = a.categories ? a.categories.join(" ").toLowerCase() : "";
+                var keys = a.keywords ? a.keywords.join(" ").toLowerCase() : "";
+
+                if (name.indexOf(q) === 0) {
+                    prefixMatches.push(a);
+                } else if (name.indexOf(q) !== -1) {
+                    nameMatches.push(a);
+                } else if (gen.indexOf(q) !== -1 || comment.indexOf(q) !== -1 || cats.indexOf(q) !== -1 || keys.indexOf(q) !== -1) {
+                    otherMatches.push(a);
+                }
+            }
+            return prefixMatches.concat(nameMatches, otherMatches);
+        }
+
+        function resetAndFocus() {
+            searchInput.text = "";
+            launcherOverlay.searchQuery = "";
+            launcherOverlay.selectedIndex = 0;
+            appGrid.positionViewAtBeginning();
+            focusTimer.restart();
+        }
+
+        function launchApp(entry) {
+            if (!entry) return;
+            launcherOverlay.visible = false;
+            if (entry.runInTerminal && entry.command && entry.command.length > 0) {
+                Quickshell.execDetached(["/home/moonxplor/.local/bin/kitty"].concat(entry.command));
+            } else {
+                entry.execute();
+            }
+        }
+
+        Timer {
+            id: focusTimer
+            interval: 20
+            repeat: false
+            onTriggered: searchInput.forceActiveFocus()
+        }
+
+        // Click outside the square to dismiss
+        MouseArea {
+            anchors.fill: parent
+            onClicked: launcherOverlay.visible = false
+        }
+
+        // Centered Squared Popup (460 x 460)
+        Rectangle {
+            id: launcherSquare
+            anchors.centerIn: parent
+            width: 460
+            height: 460
+            radius: 14
+            color: "#f21e2326"
+            border.color: "#80a7c080"
+            border.width: 1.5
+
+            // Swallow clicks inside the square so it doesn't dismiss
+            MouseArea {
+                anchors.fill: parent
+            }
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 16
+                spacing: 12
+
+                // Search Bar Pill
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 40
+                    radius: 10
+                    color: "#253438"
+                    border.color: searchInput.activeFocus ? "#a7c080" : "#40a7c080"
+                    border.width: 1
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 10
+                        spacing: 8
+
+                        Text {
+                            text: "󰍉"
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 15
+                            color: "#a7c080"
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left
+                                text: "Search applications..."
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 13
+                                color: "#7a8478"
+                                visible: searchInput.text.length === 0
+                            }
+
+                            TextInput {
+                                id: searchInput
+                                anchors.fill: parent
+                                verticalAlignment: TextInput.AlignVCenter
+                                color: "#d3c6aa"
+                                selectionColor: "#40a7c080"
+                                selectedTextColor: "#eae2cf"
+                                font.family: "JetBrainsMono Nerd Font"
+                                font.pixelSize: 13
+                                clip: true
+                                focus: true
+
+                                onTextChanged: {
+                                    launcherOverlay.searchQuery = text;
+                                    launcherOverlay.selectedIndex = 0;
+                                    appGrid.positionViewAtBeginning();
+                                }
+
+                                Keys.onPressed: event => {
+                                    var count = launcherOverlay.filteredApps.length;
+                                    if (event.key === Qt.Key_Escape) {
+                                        launcherOverlay.visible = false;
+                                        event.accepted = true;
+                                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                        if (count > 0) {
+                                            var idx = Math.max(0, Math.min(launcherOverlay.selectedIndex, count - 1));
+                                            launcherOverlay.launchApp(launcherOverlay.filteredApps[idx]);
+                                        }
+                                        event.accepted = true;
+                                    } else if (event.key === Qt.Key_Down) {
+                                        if (count > 0) {
+                                            launcherOverlay.selectedIndex = Math.min(count - 1, launcherOverlay.selectedIndex + 4);
+                                            appGrid.positionViewAtIndex(launcherOverlay.selectedIndex, GridView.Contain);
+                                        }
+                                        event.accepted = true;
+                                    } else if (event.key === Qt.Key_Up) {
+                                        if (count > 0) {
+                                            launcherOverlay.selectedIndex = Math.max(0, launcherOverlay.selectedIndex - 4);
+                                            appGrid.positionViewAtIndex(launcherOverlay.selectedIndex, GridView.Contain);
+                                        }
+                                        event.accepted = true;
+                                    } else if (event.key === Qt.Key_Tab) {
+                                        if (count > 0) {
+                                            launcherOverlay.selectedIndex = (launcherOverlay.selectedIndex + 1) % count;
+                                            appGrid.positionViewAtIndex(launcherOverlay.selectedIndex, GridView.Contain);
+                                        }
+                                        event.accepted = true;
+                                    } else if (event.key === Qt.Key_Backtab) {
+                                        if (count > 0) {
+                                            launcherOverlay.selectedIndex = (launcherOverlay.selectedIndex - 1 + count) % count;
+                                            appGrid.positionViewAtIndex(launcherOverlay.selectedIndex, GridView.Contain);
+                                        }
+                                        event.accepted = true;
+                                    } else if (event.key === Qt.Key_Right && text.length === 0) {
+                                        if (count > 0) {
+                                            launcherOverlay.selectedIndex = Math.min(count - 1, launcherOverlay.selectedIndex + 1);
+                                            appGrid.positionViewAtIndex(launcherOverlay.selectedIndex, GridView.Contain);
+                                        }
+                                        event.accepted = true;
+                                    } else if (event.key === Qt.Key_Left && text.length === 0) {
+                                        if (count > 0) {
+                                            launcherOverlay.selectedIndex = Math.max(0, launcherOverlay.selectedIndex - 1);
+                                            appGrid.positionViewAtIndex(launcherOverlay.selectedIndex, GridView.Contain);
+                                        }
+                                        event.accepted = true;
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            visible: searchInput.text.length > 0
+                            text: "󰅖"
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 13
+                            color: "#9da9a0"
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    searchInput.text = "";
+                                    searchInput.forceActiveFocus();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Applications Grid
+                GridView {
+                    id: appGrid
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    cellWidth: Math.floor(width / 4)
+                    cellHeight: 94
+                    model: launcherOverlay.filteredApps
+
+                    delegate: Item {
+                        required property var modelData
+                        required property int index
+
+                        width: appGrid.cellWidth
+                        height: appGrid.cellHeight
+
+                        property bool isSelected: index === launcherOverlay.selectedIndex
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 4
+                            radius: 10
+                            color: isSelected ? "#35a7c080" : (tileMouse.containsMouse ? "#28353b" : "transparent")
+                            border.color: isSelected ? "#a7c080" : (tileMouse.containsMouse ? "#45a7c080" : "transparent")
+                            border.width: 1
+
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 6
+                                spacing: 6
+
+                                IconImage {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    implicitSize: 38
+                                    source: Quickshell.iconPath(modelData.icon, "application-x-executable")
+                                    mipmap: true
+                                }
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: modelData.name || ""
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 11
+                                    color: isSelected ? "#eae2cf" : "#d3c6aa"
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignTop
+                                    maximumLineCount: 2
+                                    wrapMode: Text.WordWrap
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            MouseArea {
+                                id: tileMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onEntered: launcherOverlay.selectedIndex = index
+                                onClicked: launcherOverlay.launchApp(modelData)
+                            }
+                        }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        visible: launcherOverlay.filteredApps.length === 0
+                        text: "No matching applications"
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 13
+                        color: "#7a8478"
+                    }
+                }
+
+                // Footer Status & Shortcuts Hint
+                RowLayout {
+                    Layout.fillWidth: true
+                    implicitHeight: 16
+
+                    Text {
+                        text: launcherOverlay.filteredApps.length + " apps"
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 10
+                        color: "#7a8478"
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    Text {
+                        text: "↵ Launch  •  ↑↓ Navigate  •  Esc Close"
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 10
+                        color: "#7a8478"
                     }
                 }
             }

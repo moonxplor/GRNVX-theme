@@ -141,16 +141,12 @@ Or if migrating from KDE Plasma and purging Plasma completely:
 | <kbd>Volume Up / Down / Mute</kbd> | Adjust or Toggle Audio Volume (`wpctl`) |
 | <kbd>Brightness Up / Down</kbd> | Adjust Display Brightness (`brightnessctl`) |
 
----
-
-## License
-MIT License. Feel free to use, modify, and rice your setup!
 
 ---
 
-## Complete Installation Process (For New Users)
+## Installation Process
 
-Follow these steps to install **GRNVX-theme** on a fresh **Garuda Linux** or **Arch Linux** system.
+Follow these steps to install **GRNVX-theme** on a fresh **Arch Linux** system.
 
 ### 1. Prerequisites & Dependencies
 
@@ -163,15 +159,15 @@ sudo pacman -S --needed \
   kitty fastfetch ttf-jetbrains-mono-nerd
 ```
 
+- **If using Hyprland + Quickshell**, `hyprland.sh` installs the window manager, bar, and file manager automatically, plus you may want `brightnessctl` and `wireplumber` for the status bar telemetry:
+  ```bash
+  sudo pacman -S --needed brightnessctl wireplumber
+  ```
 - **If using KDE Plasma 6**, also install `plasma6-applets-panel-colorizer` (for the Waybar-style floating top bar and dock) and `kscreen`:
   ```bash
   sudo pacman -S --needed kscreen
   # From Chaotic-AUR or an AUR helper (paru / yay):
   paru -S --needed plasma6-applets-panel-colorizer
-  ```
-- **If using Hyprland + Quickshell**, `hyprland.sh` installs the window manager, bar, and file manager automatically, plus you may want `brightnessctl` and `wireplumber` for the status bar telemetry:
-  ```bash
-  sudo pacman -S --needed brightnessctl wireplumber
   ```
 
 ---
@@ -205,19 +201,7 @@ grep -rl "/home/moonxplor" apply-theme.sh configs/ bin/ src/ | xargs -r sed -i "
 
 ### 4. Choose Your Desktop Setup
 
-#### Option A: KDE Plasma 6 Rice
-
-Apply the wallpapers, Everforest Dark color scheme, Panel Colorizer presets, custom SVG icons, compact 5cm × 5cm system tray popups, KWin dynamic workspaces, Kitty, and Fastfetch configs:
-
-```bash
-./apply-theme.sh all
-```
-
-*(Optionally pass a wallpaper preset name, e.g., `./apply-theme.sh all subway`.)*
-
-**Post-install step:** Log out and log back in (or reboot) so `~/.config/environment.d/10-plasma.conf` (`LD_PRELOAD` and `QML_IMPORT_PATH` overrides for compact popups and display adjustments) is loaded by your Plasma session.
-
-#### Option B: Hyprland + Quickshell Rice
+#### Option A: Hyprland + Quickshell Rice
 
 Run the automated Hyprland installer to install `hyprland`, `quickshell`, `hyprpaper`, `thunar`, `rofi`, `grim`, `slurp`, `wl-clipboard`, and deploy the Lua/QML configs and helper scripts:
 
@@ -228,6 +212,18 @@ Run the automated Hyprland installer to install `hyprland`, `quickshell`, `hyprp
 > **Note:** `hyprland.sh` sets **Kitty** and **Thunar** as defaults and removes `dolphin` and `konsole`. Review `configs/hypr/hyprland.lua` if your primary monitor output or resolution differs from `eDP-1` (`1366x768@60`).
 
 Then log out, select **Hyprland** in your display manager (SDDM), and log back in.
+
+#### Option B: KDE Plasma 6 Rice
+
+Apply the wallpapers, Everforest Dark color scheme, Panel Colorizer presets, custom SVG icons, compact 5cm × 5cm system tray popups, KWin dynamic workspaces, Kitty, and Fastfetch configs:
+
+```bash
+./apply-theme.sh all
+```
+
+*(Optionally pass a wallpaper preset name, e.g., `./apply-theme.sh all subway`.)*
+
+**Post-install step:** Log out and log back in (or reboot) so `~/.config/environment.d/10-plasma.conf` (`LD_PRELOAD` and `QML_IMPORT_PATH` overrides for compact popups and display adjustments) is loaded by your Plasma session.
 
 #### Option C: Migrate from KDE Plasma to Standalone Hyprland (Optional)
 
@@ -261,3 +257,5 @@ To automatically display the custom Braille logo and icon-only system summary wh
   end
   ```
 
+## License
+MIT License. Feel free to use, modify, and rice your setup!

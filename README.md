@@ -4,7 +4,6 @@
 > Crafted with a Waybar-style pill topbar, custom status icons, smooth workspace navigation, and curated wallpapers for both **KDE Plasma 6** and **Hyprland**.
 
 ## Features
->>>>>>> 14c8eed (updated)
 
 - ** Dark Palette**: Deep earthy tones (`#2d353b`, `#232a2e`) balanced with soft sage (`#a7c080`) and calm cyan (`#70c0ba`) accents.
 - **Waybar Aesthetic on Plasma 6**: Floating top pill bar and dock powered by `panel-colorizer` with subtle borders and shadows.
@@ -146,3 +145,119 @@ Or if migrating from KDE Plasma and purging Plasma completely:
 
 ## License
 MIT License. Feel free to use, modify, and rice your setup!
+
+---
+
+## Complete Installation Process (For New Users)
+
+Follow these steps to install **GRNVX-theme** on a fresh **Garuda Linux** or **Arch Linux** system.
+
+### 1. Prerequisites & Dependencies
+
+Install the base packages required by the theming scripts, terminal setup, and Plasma/Hyprland utilities:
+
+```bash
+sudo pacman -S --needed \
+  git base-devel pkgconf qt6-base lcms2 \
+  python python-dbus python-pillow \
+  kitty fastfetch ttf-jetbrains-mono-nerd
+```
+
+- **If using KDE Plasma 6**, also install `plasma6-applets-panel-colorizer` (for the Waybar-style floating top bar and dock) and `kscreen`:
+  ```bash
+  sudo pacman -S --needed kscreen
+  # From Chaotic-AUR or an AUR helper (paru / yay):
+  paru -S --needed plasma6-applets-panel-colorizer
+  ```
+- **If using Hyprland + Quickshell**, `hyprland.sh` installs the window manager, bar, and file manager automatically, plus you may want `brightnessctl` and `wireplumber` for the status bar telemetry:
+  ```bash
+  sudo pacman -S --needed brightnessctl wireplumber
+  ```
+
+---
+
+### 2. Clone the Repository & Set Permissions
+
+```bash
+git clone https://github.com/moonxplor/GRNVX-theme.git
+cd GRNVX-theme
+chmod +x *.sh adapt_waybar.py bin/*
+```
+
+---
+
+### 3. Update User & Repo Paths (Required for Other Users)
+
+A few configuration files and scripts reference the original author's directory (`/home/moonxplor/Downloads/garuda-theme`) and home path (`/home/moonxplor`). Before applying the theme, update those paths to match your own user and clone directory:
+
+```bash
+REPO_DIR="$(pwd)"
+grep -rl "/home/moonxplor/Downloads/garuda-theme" apply-theme.sh configs/ bin/ | xargs -r sed -i "s|/home/moonxplor/Downloads/garuda-theme|$REPO_DIR|g"
+grep -rl "/home/moonxplor" apply-theme.sh configs/ bin/ src/ | xargs -r sed -i "s|/home/moonxplor|$HOME|g"
+```
+
+> **Tip:** Before running the installer, back up your existing configurations if you want to revert later:
+> ```bash
+> cp -r ~/.config ~/.config.bak
+> ```
+
+---
+
+### 4. Choose Your Desktop Setup
+
+#### Option A: KDE Plasma 6 Rice
+
+Apply the wallpapers, Everforest Dark color scheme, Panel Colorizer presets, custom SVG icons, compact 5cm × 5cm system tray popups, KWin dynamic workspaces, Kitty, and Fastfetch configs:
+
+```bash
+./apply-theme.sh all
+```
+
+*(Optionally pass a wallpaper preset name, e.g., `./apply-theme.sh all subway`.)*
+
+**Post-install step:** Log out and log back in (or reboot) so `~/.config/environment.d/10-plasma.conf` (`LD_PRELOAD` and `QML_IMPORT_PATH` overrides for compact popups and display adjustments) is loaded by your Plasma session.
+
+#### Option B: Hyprland + Quickshell Rice
+
+Run the automated Hyprland installer to install `hyprland`, `quickshell`, `hyprpaper`, `thunar`, `rofi`, `grim`, `slurp`, `wl-clipboard`, and deploy the Lua/QML configs and helper scripts:
+
+```bash
+./hyprland.sh
+```
+
+> **Note:** `hyprland.sh` sets **Kitty** and **Thunar** as defaults and removes `dolphin` and `konsole`. Review `configs/hypr/hyprland.lua` if your primary monitor output or resolution differs from `eDP-1` (`1366x768@60`).
+
+Then log out, select **Hyprland** in your display manager (SDDM), and log back in.
+
+#### Option C: Migrate from KDE Plasma to Standalone Hyprland (Optional)
+
+If you want to remove KDE Plasma completely after setting up Hyprland:
+
+```bash
+# 1. Install standalone tools (SDDM, nm-applet, pavucontrol, blueman, polkit-gnome)
+./plasma.sh --prep
+
+# 2. Log out, switch to the Hyprland session in SDDM, and open Kitty
+# 3. Purge KDE Plasma packages safely from inside Hyprland
+./plasma.sh --purge
+```
+
+---
+
+### 5. Enable Fastfetch in Your Shell (Optional)
+
+To automatically display the custom Braille logo and icon-only system summary whenever you open a terminal:
+
+- **Bash (`~/.bashrc`):**
+  ```bash
+  if [[ $- == *i* ]] && command -v fastfetch &>/dev/null; then
+      fastfetch --config ~/.config/fastfetch/config.jsonc
+  fi
+  ```
+- **Fish (`~/.config/fish/config.fish`):**
+  ```fish
+  if status --is-interactive && type -q fastfetch
+      fastfetch --config ~/.config/fastfetch/config.jsonc
+  end
+  ```
+

@@ -18,6 +18,7 @@ sudo pacman -S --needed \
     thunar \
     thunar-archive-plugin \
     tumbler \
+    gvfs \
     xdg-desktop-portal-hyprland \
     rofi \
     network-manager-applet \

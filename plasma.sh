@@ -9,7 +9,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 prep_hyprland_standalone() {
     echo "🛡️ [1/3] Protecting essential system fonts and daemons..."
-    sudo pacman -D --asexplicit ttf-jetbrains-mono-nerd inter-font accountsservice 2>/dev/null || true
+    sudo pacman -D --asexplicit ttf-jetbrains-mono-nerd inter-font accountsservice gvfs 2>/dev/null || true
 
     echo " [2/3] Installing standalone tools for Hyprland..."
     # sddm: Display / Login Manager
@@ -18,6 +18,7 @@ prep_hyprland_standalone() {
     # blueman: Bluetooth manager
     # polkit-gnome: Root GUI authentication dialogs
     # viewnior: Lightweight image viewer (replaces gwenview)
+    # gvfs: Trash, volume mounting, and virtual filesystem support for Thunar
     # grim, slurp, wl-clipboard: Wayland screenshots & clipboard
     sudo pacman -S --needed \
         sddm \
@@ -26,6 +27,7 @@ prep_hyprland_standalone() {
         blueman \
         polkit-gnome \
         viewnior \
+        gvfs \
         grim \
         slurp \
         wl-clipboard

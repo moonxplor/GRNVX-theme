@@ -10,8 +10,8 @@ ShellRoot {
     id: shellRoot
 
     function toggleLauncher() {
-        launcherOverlay.visible = !launcherOverlay.visible;
-        if (launcherOverlay.visible) {
+        launcherOverlay.isOpen = !launcherOverlay.isOpen;
+        if (launcherOverlay.isOpen) {
             powerMenu.visible = false;
             launcherOverlay.resetAndFocus();
         }
@@ -150,9 +150,12 @@ ShellRoot {
                         width: 28
                         height: 24
                         radius: 6
-                        color: launcherOverlay.visible ? "#35a7c080" : "#253438"
-                        border.color: launcherOverlay.visible ? "#a7c080" : "#40a7c080"
+                        color: launcherOverlay.isOpen ? "#35a7c080" : (launcherBtnMouse.containsMouse ? "#304448" : "#253438")
+                        border.color: launcherOverlay.isOpen ? "#a7c080" : (launcherBtnMouse.containsMouse ? "#80a7c080" : "#40a7c080")
                         border.width: 1
+
+                        Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                         Image {
                             anchors.centerIn: parent
@@ -164,7 +167,9 @@ ShellRoot {
                         }
 
                         MouseArea {
+                            id: launcherBtnMouse
                             anchors.fill: parent
+                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: shellRoot.toggleLauncher()
                         }
@@ -186,9 +191,13 @@ ShellRoot {
                         implicitHeight: visible ? 24 : 0
                         height: 24
                         radius: 6
-                        color: isFocused ? "#35a7c080" : "transparent"
-                        border.color: isFocused ? "#a7c080" : "#30505a"
+                        color: isFocused ? "#35a7c080" : (wsMouse.containsMouse ? "#203036" : "transparent")
+                        border.color: isFocused ? "#a7c080" : (wsMouse.containsMouse ? "#60a7c080" : "#30505a")
                         border.width: 1
+
+                        Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        Behavior on implicitWidth { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                         Text {
                             id: wsText
@@ -198,10 +207,13 @@ ShellRoot {
                             font.bold: isFocused
                             font.pixelSize: 12
                             color: isFocused ? "#a7c080" : "#9da9a0"
+                            Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
                         }
 
                         MouseArea {
+                            id: wsMouse
                             anchors.fill: parent
+                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 if (modelData && typeof modelData.activate === "function") {
@@ -271,9 +283,12 @@ ShellRoot {
                     implicitWidth: wifiRow.implicitWidth + 12
                     height: 24
                     radius: 6
-                    color: "#253438"
-                    border.color: "#30a7c080"
+                    color: wifiMouse.containsMouse ? "#304448" : "#253438"
+                    border.color: wifiMouse.containsMouse ? "#7ea863" : "#30a7c080"
                     border.width: 1
+
+                    Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     RowLayout {
                         id: wifiRow
@@ -298,7 +313,9 @@ ShellRoot {
                     }
 
                     MouseArea {
+                        id: wifiMouse
                         anchors.fill: parent
+                        hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             actionProc.exec("/home/moonxplor/.local/bin/hypr-network.sh");
@@ -312,9 +329,12 @@ ShellRoot {
                     width: 26
                     height: 24
                     radius: 6
-                    color: "#253438"
-                    border.color: "#30a7c080"
+                    color: btMouse.containsMouse ? "#304448" : "#253438"
+                    border.color: btMouse.containsMouse ? "#7ea863" : "#30a7c080"
                     border.width: 1
+
+                    Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     Text {
                         anchors.centerIn: parent
@@ -325,7 +345,9 @@ ShellRoot {
                     }
 
                     MouseArea {
+                        id: btMouse
                         anchors.fill: parent
+                        hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             actionProc.exec("/home/moonxplor/.local/bin/hypr-bluetooth.sh");
@@ -339,9 +361,12 @@ ShellRoot {
                     implicitWidth: volRow.implicitWidth + 12
                     height: 24
                     radius: 6
-                    color: "#253438"
-                    border.color: "#30a7c080"
+                    color: volMouse.containsMouse ? "#304448" : "#253438"
+                    border.color: volMouse.containsMouse ? "#7ea863" : "#30a7c080"
                     border.width: 1
+
+                    Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     RowLayout {
                         id: volRow
@@ -364,7 +389,9 @@ ShellRoot {
                     }
 
                     MouseArea {
+                        id: volMouse
                         anchors.fill: parent
+                        hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: mouse => {
@@ -391,9 +418,12 @@ ShellRoot {
                     implicitWidth: brightRow.implicitWidth + 12
                     height: 24
                     radius: 6
-                    color: "#253438"
-                    border.color: "#30a7c080"
+                    color: brightMouse.containsMouse ? "#304448" : "#253438"
+                    border.color: brightMouse.containsMouse ? "#7ea863" : "#30a7c080"
                     border.width: 1
+
+                    Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     RowLayout {
                         id: brightRow
@@ -416,7 +446,9 @@ ShellRoot {
                     }
 
                     MouseArea {
+                        id: brightMouse
                         anchors.fill: parent
+                        hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             Hyprland.dispatch("exec brightnessctl set +10%");
@@ -475,7 +507,12 @@ ShellRoot {
                     width: 26
                     height: 24
                     radius: 6
-                    color: "#253438"
+                    color: kittyMouse.containsMouse ? "#304448" : "#253438"
+                    border.color: kittyMouse.containsMouse ? "#7ea863" : "#30a7c080"
+                    border.width: 1
+
+                    Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     Text {
                         anchors.centerIn: parent
@@ -486,7 +523,9 @@ ShellRoot {
                     }
 
                     MouseArea {
+                        id: kittyMouse
                         anchors.fill: parent
+                        hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             actionProc.exec("/home/moonxplor/.local/bin/kitty");
@@ -500,9 +539,12 @@ ShellRoot {
                     width: 26
                     height: 24
                     radius: 6
-                    color: "#253438"
-                    border.color: "#30a7c080"
+                    color: clipMouse.containsMouse ? "#304448" : "#253438"
+                    border.color: clipMouse.containsMouse ? "#7ea863" : "#30a7c080"
                     border.width: 1
+
+                    Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     Text {
                         anchors.centerIn: parent
@@ -513,7 +555,9 @@ ShellRoot {
                     }
 
                     MouseArea {
+                        id: clipMouse
                         anchors.fill: parent
+                        hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             actionProc.exec("/home/moonxplor/.local/bin/hypr-clipboard.sh");
@@ -527,9 +571,12 @@ ShellRoot {
                     width: 26
                     height: 24
                     radius: 6
-                    color: "#253438"
-                    border.color: powerMenu.visible ? "#e67e80" : "#40e67e80"
+                    color: powerBtnMouse.containsMouse || powerMenu.visible ? "#3a2d33" : "#253438"
+                    border.color: powerMenu.visible || powerBtnMouse.containsMouse ? "#e67e80" : "#40e67e80"
                     border.width: 1
+
+                    Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     Text {
                         anchors.centerIn: parent
@@ -540,7 +587,9 @@ ShellRoot {
                     }
 
                     MouseArea {
+                        id: powerBtnMouse
                         anchors.fill: parent
+                        hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mouse => {
@@ -596,6 +645,7 @@ ShellRoot {
                         implicitHeight: 28
                         radius: 4
                         color: optMouse.containsMouse ? "#2e383c" : "transparent"
+                        Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
                         RowLayout {
                             anchors.fill: parent
@@ -640,7 +690,8 @@ ShellRoot {
     // =========================================================================
     PanelWindow {
         id: launcherOverlay
-        visible: false
+        property bool isOpen: false
+        visible: isOpen || backdrop.opacity > 0.01
         anchors {
             top: true
             bottom: true
@@ -649,8 +700,8 @@ ShellRoot {
         }
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-        color: "#45000000"
+        WlrLayershell.keyboardFocus: isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        color: "transparent"
 
         property string searchQuery: ""
         property int selectedIndex: 0
@@ -708,7 +759,7 @@ ShellRoot {
 
         function launchApp(entry) {
             if (!entry) return;
-            launcherOverlay.visible = false;
+            launcherOverlay.isOpen = false;
             if (entry.runInTerminal && entry.command && entry.command.length > 0) {
                 Quickshell.execDetached(["/home/moonxplor/.local/bin/kitty"].concat(entry.command));
             } else {
@@ -723,10 +774,18 @@ ShellRoot {
             onTriggered: searchInput.forceActiveFocus()
         }
 
+        Rectangle {
+            id: backdrop
+            anchors.fill: parent
+            color: "#45000000"
+            opacity: launcherOverlay.isOpen ? 1.0 : 0.0
+            Behavior on opacity { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+        }
+
         // Click outside the square to dismiss
         MouseArea {
             anchors.fill: parent
-            onClicked: launcherOverlay.visible = false
+            onClicked: launcherOverlay.isOpen = false
         }
 
         // Centered Squared Popup (460 x 460)
@@ -739,6 +798,11 @@ ShellRoot {
             color: "#f21e2326"
             border.color: "#80a7c080"
             border.width: 1.5
+            opacity: launcherOverlay.isOpen ? 1.0 : 0.0
+            scale: launcherOverlay.isOpen ? 1.0 : 0.94
+
+            Behavior on opacity { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+            Behavior on scale { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
 
             // Swallow clicks inside the square so it doesn't dismiss
             MouseArea {
@@ -758,6 +822,7 @@ ShellRoot {
                     color: "#253438"
                     border.color: searchInput.activeFocus ? "#a7c080" : "#40a7c080"
                     border.width: 1
+                    Behavior on border.color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
                     RowLayout {
                         anchors.fill: parent
@@ -807,7 +872,7 @@ ShellRoot {
                                 Keys.onPressed: event => {
                                     var count = launcherOverlay.filteredApps.length;
                                     if (event.key === Qt.Key_Escape) {
-                                        launcherOverlay.visible = false;
+                                        launcherOverlay.isOpen = false;
                                         event.accepted = true;
                                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                                         if (count > 0) {
@@ -901,6 +966,11 @@ ShellRoot {
                             color: isSelected ? "#35a7c080" : (tileMouse.containsMouse ? "#28353b" : "transparent")
                             border.color: isSelected ? "#a7c080" : (tileMouse.containsMouse ? "#45a7c080" : "transparent")
                             border.width: 1
+                            scale: isSelected ? 1.02 : (tileMouse.containsMouse ? 1.01 : 1.0)
+
+                            Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                            Behavior on border.color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                            Behavior on scale { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
 
                             ColumnLayout {
                                 anchors.fill: parent

@@ -86,19 +86,22 @@ hl.config({
     decoration = {
         rounding = 10,
         active_opacity = 0.97,
-        inactive_opacity = 0.88,
+        inactive_opacity = 0.90,
         blur = {
             enabled = true,
-            size = 6,
-            passes = 2,
+            size = 7,
+            passes = 3,
             new_optimizations = true,
             xray = false,
+            noise = 0.015,
+            contrast = 0.95,
+            brightness = 0.95,
         },
         shadow = {
             enabled = true,
-            range = 14,
+            range = 16,
             render_power = 3,
-            color = "rgba(00000066)",
+            color = "rgba(02060466)",
         },
     },
     dwindle = {
@@ -120,13 +123,15 @@ hl.config({
 
 hl.curve("myBezier", { type = "bezier", points = { {0.05, 0.9}, {0.1, 1.05} } })
 hl.curve("easeOutQuint", { type = "bezier", points = { {0.23, 1}, {0.32, 1} } })
+hl.curve("smoothOut", { type = "bezier", points = { {0.22, 1}, {0.36, 1} } })
 
-hl.animation({ leaf = "windows", enabled = true, speed = 4, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "default", style = "popin 80%" })
-hl.animation({ leaf = "border", enabled = true, speed = 8, bezier = "default" })
+hl.animation({ leaf = "windows", enabled = true, speed = 5, bezier = "easeOutQuint", style = "popin 88%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "smoothOut", style = "popin 88%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "smoothOut" })
+hl.animation({ leaf = "border", enabled = true, speed = 8, bezier = "smoothOut" })
 hl.animation({ leaf = "borderangle", enabled = true, speed = 8, bezier = "default" })
-hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "default" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "myBezier", style = "slide" })
+hl.animation({ leaf = "fade", enabled = true, speed = 5, bezier = "smoothOut" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "smoothOut", style = "slide" })
 
 -- Window Rules
 hl.window_rule({

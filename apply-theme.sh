@@ -175,6 +175,9 @@ ENVEOF
     kwriteconfig6 --file plasma-org.kde.plasma.desktop-appletsrc --group Containments --group 2 --group Applets --group 11 --key popupWidth 224
     kwriteconfig6 --file plasma-org.kde.plasma.desktop-appletsrc --group Containments --group 2 --group Applets --group 11 --key popupHeight 224
 
+    kwriteconfig6 --file plasma-org.kde.plasma.desktop-appletsrc --group Containments --group 2 --group Applets --group 10 --group Configuration --group General --key animatePropertyChanges true
+    kwriteconfig6 --file plasma-org.kde.plasma.desktop-appletsrc --group Containments --group 2 --group Applets --group 10 --group Configuration --group General --key animationDuration 220
+
     # Configure Kickoff (icon, index, size) & Applets live
     qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
 var p = panels();
@@ -205,6 +208,11 @@ for (var i = 0; i < p.length; i++) {
             w.writeConfig('popupWidth', 224);
             w.writeConfig('popupHeight', 224);
             w.reloadConfig();
+        } else if (w.type === 'luisbocanegra.panel.colorizer') {
+            w.currentConfigGroup = ['General'];
+            w.writeConfig('animatePropertyChanges', true);
+            w.writeConfig('animationDuration', 220);
+            w.reloadConfig();
         }
     }
 }
@@ -213,12 +221,97 @@ for (var i = 0; i < p.length; i++) {
 
     qdbus6 luisbocanegra.panel.colorizer.c2.w10 /preset preset "$HOME/.config/panel-colorizer/presets/Everforest Waybar" 2>/dev/null || true
     qdbus6 luisbocanegra.panel.colorizer.c25.w26 /preset preset "$HOME/.config/panel-colorizer/presets/Everforest Dock" 2>/dev/null || true
+    python3 -c '
+import json, os, subprocess
+p = os.path.expanduser("~/.config/panel-colorizer/presets/Everforest Waybar/settings.json")
+if os.path.exists(p):
+    with open(p) as f:
+        gs = json.dumps(json.load(f)["globalSettings"], separators=(",", ":"))
+    script = f"var p = panels(); var gs = {json.dumps(gs)}; for (var i=0;i<p.length;i++){{var ws=p[i].widgets();for(var j=0;j<ws.length;j++){{var w=ws[j];if(w.type===\"luisbocanegra.panel.colorizer\"){{w.currentConfigGroup=[\"General\"];w.writeConfig(\"animatePropertyChanges\",true);w.writeConfig(\"animationDuration\",220);w.writeConfig(\"globalSettings\",gs);w.reloadConfig();}}}}}}"
+    subprocess.run(["qdbus6", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", script], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+' 2>/dev/null || true
 }
 
 reconfigure_kwin() {
     echo " Reconfiguring KWin window effects, launcher & dynamic workspace shortcuts..."
+    kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0.85
+    kwriteconfig6 --file breezerc --group Style --key AnimationsEnabled true
+    kwriteconfig6 --file breezerc --group Style --key AnimationsDuration 140
+
     kwriteconfig6 --file kwinrc --group Plugins --key desktopchangeosdEnabled false
     kwriteconfig6 --file kwinrc --group Plugins --key dynamic-workspacesEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key scaleEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key fadeEnabled false
+    kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key fadingpopupsEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key slideEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key maximizeEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key fullscreenEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key wobblywindowsEnabled true
+
+    kwriteconfig6 --file kwinrc --group Effect-scale --key Duration 180
+    kwriteconfig6 --file kwinrc --group Effect-scale --key InScale 0.92
+    kwriteconfig6 --file kwinrc --group Effect-scale --key OutScale 0.92
+
+    kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 11
+    kwriteconfig6 --file kwinrc --group Effect-blur --key NoiseStrength 1
+    kwriteconfig6 --file kwinrc --group Effect-blur --key Saturation 10
+
+    kwriteconfig6 --file kwinrc --group Effect-slide --key HorizontalGap 24
+    kwriteconfig6 --file kwinrc --group Effect-slide --key VerticalGap 24
+    kwriteconfig6 --file kwinrc --group Effect-slide --key SlideBackground true
+
+    kwriteconfig6 --file kwinrc --group Effect-wobblywindows --key AdvancedMode true
+    kwriteconfig6 --file kwinrc --group Effect-wobblywindows --key Drag 88
+    kwriteconfig6 --file kwinrc --group Effect-wobblywindows --key Stiffness 14
+    kwriteconfig6 --file kwinrc --group Effect-wobblywindows --key MoveFactor 8
+    kwriteconfig6 --file kwinrc --group Effect-wobblywindows --key WobblynessLevel 1
+
+    # Smooth 12px squircle corners & subtle deep forest green window outlines
+    kwriteconfig6 --file kwinrc --group Round-Corners --key Size 12
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveCornerRadius 12
+    kwriteconfig6 --file kwinrc --group Round-Corners --key UseSquircleShape true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key Squircleness 0.80
+    kwriteconfig6 --file kwinrc --group Round-Corners --key AnimationDuration 180
+    kwriteconfig6 --file kwinrc --group Round-Corners --key DisableRoundMaximize true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key DisableRoundFullScreen true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key DisableRoundTile false
+    kwriteconfig6 --file kwinrc --group Round-Corners --key DisableOutlineMaximize true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key DisableOutlineFullScreen true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key DisableOutlineTile false
+    kwriteconfig6 --file kwinrc --group Round-Corners --key IncludeNormalWindows true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key IncludeDialogs true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key UseNativeDecorationShadows false
+    kwriteconfig6 --file kwinrc --group Round-Corners --key ShadowSize 20
+    kwriteconfig6 --file kwinrc --group Round-Corners --key ActiveShadowAlpha 130
+    kwriteconfig6 --file kwinrc --group Round-Corners --key ActiveShadowUsePalette false
+    kwriteconfig6 --file kwinrc --group Round-Corners --key ActiveShadowUseCustom true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key ShadowColor "3,8,5"
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveShadowSize 12
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveShadowAlpha 75
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveShadowUsePalette false
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveShadowUseCustom true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveShadowColor "3,8,5"
+    kwriteconfig6 --file kwinrc --group Round-Corners --key OutlineThickness 1.0
+    kwriteconfig6 --file kwinrc --group Round-Corners --key ActiveOutlineAlpha 175
+    kwriteconfig6 --file kwinrc --group Round-Corners --key ActiveOutlineUsePalette false
+    kwriteconfig6 --file kwinrc --group Round-Corners --key ActiveOutlineUseCustom true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key OutlineColor "126,168,99"
+    kwriteconfig6 --file kwinrc --group Round-Corners --key OutlineIsGradient true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key OutlineColor2 "56,142,60"
+    kwriteconfig6 --file kwinrc --group Round-Corners --key OutlineGradientAngle 45
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveOutlineThickness 0.75
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveOutlineAlpha 100
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveOutlineUsePalette false
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveOutlineUseCustom true
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveOutlineColor "28,59,41"
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveOutlineIsGradient false
+    kwriteconfig6 --file kwinrc --group Round-Corners --key SecondOutlineThickness 0.0
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveSecondOutlineThickness 0.0
+    kwriteconfig6 --file kwinrc --group Round-Corners --key OuterOutlineThickness 0.0
+    kwriteconfig6 --file kwinrc --group Round-Corners --key InactiveOuterOutlineThickness 0.0
+
     # Configure standalone Meta key to open Application Launcher (Plasma 6 native shortcut)
     kwriteconfig6 --file kglobalshortcutsrc --group plasmashell --key "activate application launcher" "Meta\tAlt+F1,Meta\tAlt+F1,Activate Application Launcher"
     
@@ -227,6 +320,11 @@ reconfigure_kwin() {
     qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$HOME/.local/share/kwin/scripts/dynamic-workspaces/contents/code/main.js" "dynamic-workspaces" 2>/dev/null || true
     qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start 2>/dev/null || true
     qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
+    qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect scale 2>/dev/null || true
+    for eff in scale blur slide wobblywindows kwin4_effect_shapecorners; do
+        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect "$eff" 2>/dev/null || true
+    done
+    qdbus6 org.kde.Breeze.Style /BreezeStyle reloadConfig 2>/dev/null || true
 
     # Clear default shortcuts that conflict with Super+1..9
     for i in {1..9}; do

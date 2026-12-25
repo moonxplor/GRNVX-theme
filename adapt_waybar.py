@@ -50,8 +50,11 @@ def adapt_to_wallpaper(wallpaper_path):
     elem_bg_g = max(54, int(top_avg[1] * 0.35 + 38))
     elem_bg_b = max(26, int(top_avg[2] * 0.25 + 16))
     elem_bg_hex = f"#{elem_bg_r:02x}{elem_bg_g:02x}{elem_bg_b:02x}"
+    hover_bg_hex = f"#{min(255, elem_bg_r + 10):02x}{min(255, elem_bg_g + 22):02x}{min(255, elem_bg_b + 16):02x}"
+    exp_bg_hex = f"#{min(255, elem_bg_r + 15):02x}{min(255, elem_bg_g + 34):02x}{min(255, elem_bg_b + 24):02x}"
     elem_border_hex = "#7ea863"
-    elem_alpha = 0.40
+    elem_accent_hex = "#a7c080"
+    elem_alpha = 0.44
 
     if top_lum < 50:
         top_alpha = 0.18   # Sheer glass (82% transparent) on dark backgrounds
@@ -87,7 +90,7 @@ def adapt_to_wallpaper(wallpaper_path):
         with open(wb_preset_path, "r") as f:
             wb_data = json.load(f)
 
-        # Top Panel background: adaptive tone and transparency
+        # Top Panel background: adaptive tone, soft translucent frame & ambient shadow
         p_norm = wb_data["globalSettings"]["panel"]["normal"]
         p_norm["enabled"] = True
         p_norm["blurBehind"] = True
@@ -99,9 +102,23 @@ def adapt_to_wallpaper(wallpaper_path):
         p_norm["foregroundColor"]["sourceType"] = 1
         p_norm["foregroundColor"]["followColor"] = 0
         p_norm["foregroundColor"]["custom"] = elem_border_hex
+        p_norm["border"]["enabled"] = True
+        p_norm["border"]["width"] = 1
+        p_norm["border"]["color"]["enabled"] = True
+        p_norm["border"]["color"]["sourceType"] = 1
+        p_norm["border"]["color"]["custom"] = elem_border_hex
+        p_norm["border"]["color"]["alpha"] = 0.35
+        p_norm["shadow"]["background"]["enabled"] = True
+        p_norm["shadow"]["background"]["size"] = 10
+        p_norm["shadow"]["background"]["xOffset"] = 0
+        p_norm["shadow"]["background"]["yOffset"] = 2
+        p_norm["shadow"]["background"]["color"]["sourceType"] = 1
+        p_norm["shadow"]["background"]["color"]["custom"] = "#020503"
+        p_norm["shadow"]["background"]["color"]["alpha"] = 0.42
 
-        # Widget pills inside top bar: rich deep green glass pills with elegant border and deep green font
-        w_norm = wb_data["globalSettings"]["widgets"]["normal"]
+        # Widget pills inside top bar: rich deep green glass pills with smooth hover/expanded transitions
+        w_cfg = wb_data["globalSettings"]["widgets"]
+        w_norm = w_cfg["normal"]
         w_norm["backgroundColor"]["sourceType"] = 0
         w_norm["backgroundColor"]["custom"] = elem_bg_hex
         w_norm["backgroundColor"]["alpha"] = elem_alpha
@@ -110,30 +127,75 @@ def adapt_to_wallpaper(wallpaper_path):
         w_norm["foregroundColor"]["followColor"] = 0
         w_norm["foregroundColor"]["custom"] = elem_border_hex
         w_norm["blurBehind"] = True
+        w_norm["margin"]["enabled"] = True
+        w_norm["margin"]["side"] = {"top": 3, "bottom": 3, "left": 4, "right": 4}
         w_norm["border"]["enabled"] = True
         w_norm["border"]["width"] = 1
         w_norm["border"]["color"]["enabled"] = True
         w_norm["border"]["color"]["sourceType"] = 1
         w_norm["border"]["color"]["custom"] = elem_border_hex
-        w_norm["border"]["color"]["alpha"] = 0.85
+        w_norm["border"]["color"]["alpha"] = 0.65
+        w_norm["shadow"]["background"]["enabled"] = True
+        w_norm["shadow"]["background"]["size"] = 6
+        w_norm["shadow"]["background"]["xOffset"] = 0
+        w_norm["shadow"]["background"]["yOffset"] = 1
+        w_norm["shadow"]["background"]["color"]["sourceType"] = 1
+        w_norm["shadow"]["background"]["color"]["custom"] = "#020604"
+        w_norm["shadow"]["background"]["color"]["alpha"] = 0.42
+
+        w_cfg["hovered"] = {
+            "enabled": True,
+            "blurBehind": True,
+            "backgroundColor": {"enabled": True, "alpha": 0.66, "custom": hover_bg_hex, "sourceType": 0},
+            "foregroundColor": {"enabled": True, "alpha": 1.0, "custom": elem_accent_hex, "followColor": 0, "sourceType": 1},
+            "border": {"enabled": True, "width": 1, "color": {"enabled": True, "alpha": 0.92, "custom": elem_accent_hex, "sourceType": 1}},
+            "shadow": {"background": {"enabled": True, "color": {"enabled": True, "alpha": 0.55, "custom": "#061a0e", "sourceType": 1}, "size": 8, "xOffset": 0, "yOffset": 1}}
+        }
+        w_cfg["expanded"] = {
+            "enabled": True,
+            "blurBehind": True,
+            "backgroundColor": {"enabled": True, "alpha": 0.76, "custom": exp_bg_hex, "sourceType": 0},
+            "foregroundColor": {"enabled": True, "alpha": 1.0, "custom": elem_accent_hex, "followColor": 0, "sourceType": 1},
+            "border": {"enabled": True, "width": 1, "color": {"enabled": True, "alpha": 0.98, "custom": elem_accent_hex, "sourceType": 1}}
+        }
 
         if "trayWidgets" in wb_data["globalSettings"] and "normal" in wb_data["globalSettings"]["trayWidgets"]:
-            t_norm = wb_data["globalSettings"]["trayWidgets"]["normal"]
+            t_cfg = wb_data["globalSettings"]["trayWidgets"]
+            t_norm = t_cfg["normal"]
             t_norm["backgroundColor"]["enabled"] = True
             t_norm["backgroundColor"]["sourceType"] = 0
             t_norm["backgroundColor"]["custom"] = elem_bg_hex
-            t_norm["backgroundColor"]["alpha"] = elem_alpha
+            t_norm["backgroundColor"]["alpha"] = 0.22
             t_norm["foregroundColor"]["enabled"] = True
             t_norm["foregroundColor"]["sourceType"] = 1
             t_norm["foregroundColor"]["followColor"] = 0
             t_norm["foregroundColor"]["custom"] = elem_border_hex
             t_norm["blurBehind"] = True
-            t_norm["border"]["enabled"] = True
+            t_norm["radius"]["enabled"] = True
+            t_norm["radius"]["corner"] = {"topLeft": 8, "topRight": 8, "bottomRight": 8, "bottomLeft": 8}
+            t_norm["margin"]["enabled"] = True
+            t_norm["margin"]["side"] = {"top": 3, "bottom": 3, "left": 2, "right": 2}
+            t_norm["border"]["enabled"] = False
             t_norm["border"]["width"] = 1
             t_norm["border"]["color"]["enabled"] = True
             t_norm["border"]["color"]["sourceType"] = 1
             t_norm["border"]["color"]["custom"] = elem_border_hex
-            t_norm["border"]["color"]["alpha"] = 0.85
+            t_norm["border"]["color"]["alpha"] = 0.65
+
+            t_cfg["hovered"] = {
+                "enabled": True,
+                "blurBehind": True,
+                "backgroundColor": {"enabled": True, "alpha": 0.66, "custom": hover_bg_hex, "sourceType": 0},
+                "foregroundColor": {"enabled": True, "alpha": 1.0, "custom": elem_accent_hex, "followColor": 0, "sourceType": 1},
+                "border": {"enabled": True, "width": 1, "color": {"enabled": True, "alpha": 0.80, "custom": elem_border_hex, "sourceType": 1}}
+            }
+            t_cfg["expanded"] = {
+                "enabled": True,
+                "blurBehind": True,
+                "backgroundColor": {"enabled": True, "alpha": 0.76, "custom": exp_bg_hex, "sourceType": 0},
+                "foregroundColor": {"enabled": True, "alpha": 1.0, "custom": elem_accent_hex, "followColor": 0, "sourceType": 1},
+                "border": {"enabled": True, "width": 1, "color": {"enabled": True, "alpha": 0.95, "custom": elem_accent_hex, "sourceType": 1}}
+            }
 
         if "configurationOverrides" in wb_data["globalSettings"]:
             cfg_ov = wb_data["globalSettings"]["configurationOverrides"]
@@ -189,18 +251,42 @@ def adapt_to_wallpaper(wallpaper_path):
         with open(dock_preset_path, "w") as f:
             json.dump(dock_data, f, indent=2)
 
-    # 5. Update Waybar CSS
+    # 5. Update Waybar CSS (only the base pill background line)
     css_path = os.path.expanduser("~/.config/waybar/style.css")
     if os.path.exists(css_path):
         with open(css_path, "r") as f:
             lines = f.readlines()
+        replaced_base = False
         with open(css_path, "w") as f:
             for line in lines:
-                if "background: rgba(" in line and "/*" not in line:
+                if not replaced_base and "background: rgba(" in line and "/*" not in line:
                     line = f"  background: rgba({elem_bg_r}, {elem_bg_g}, {elem_bg_b}, {elem_alpha:.2f});\n"
+                    replaced_base = True
                 f.write(line)
 
-    # 6. Push live updates via DBus
+    # 6. Push live updates via DBus (also update globalSettings via PlasmaShell since same-path preset is cached by lastPreset)
+    if os.path.exists(wb_preset_path):
+        gs_compact = json.dumps(wb_data["globalSettings"], separators=(",", ":"))
+        plasma_script = (
+            f"var p = panels(); var gs = {json.dumps(gs_compact)}; "
+            "for (var i = 0; i < p.length; i++) { "
+            "  var widgets = p[i].widgets(); "
+            "  for (var j = 0; j < widgets.length; j++) { "
+            "    var w = widgets[j]; "
+            "    if (w.type === 'luisbocanegra.panel.colorizer') { "
+            "      w.currentConfigGroup = ['General']; "
+            "      w.writeConfig('animatePropertyChanges', true); "
+            "      w.writeConfig('animationDuration', 220); "
+            "      w.writeConfig('globalSettings', gs); "
+            "      w.reloadConfig(); "
+            "    } "
+            "  } "
+            "}"
+        )
+        subprocess.run(
+            ["qdbus6", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", plasma_script],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
     subprocess.run(
         ["qdbus6", "luisbocanegra.panel.colorizer.c2.w10", "/preset", "preset",
          os.path.expanduser("~/.config/panel-colorizer/presets/Everforest Waybar")],

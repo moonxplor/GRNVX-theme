@@ -119,6 +119,19 @@ apply_panels() {
         mkdir -p "$HOME/.local/share/plasma/plasmoids"
         cp -r "$SCRIPT_DIR/configs/plasmoids/"* "$HOME/.local/share/plasma/plasmoids/" 2>/dev/null || true
     fi
+    if [ -d "$SCRIPT_DIR/configs/plasma-shell/logout" ] && [ -d /usr/share/plasma/shells/org.kde.plasma.desktop ]; then
+        SHELL_DEST="$HOME/.local/share/plasma/shells/org.kde.plasma.desktop"
+        rm -rf "$SHELL_DEST"
+        mkdir -p "$SHELL_DEST"
+        cp -r /usr/share/plasma/shells/org.kde.plasma.desktop/. "$SHELL_DEST/"
+        chmod -R u+w "$SHELL_DEST"
+        rm -rf "$SHELL_DEST/contents/logout"
+        mkdir -p "$SHELL_DEST/contents/logout"
+        cp -r "$SCRIPT_DIR/configs/plasma-shell/logout/"* "$SHELL_DEST/contents/logout/"
+    fi
+    if [ -d "$SCRIPT_DIR/configs/quickshell" ] && [ -d "$HOME/.config/quickshell" ]; then
+        cp -r "$SCRIPT_DIR/configs/quickshell/"* "$HOME/.config/quickshell/" 2>/dev/null || true
+    fi
     if [ -d "$SCRIPT_DIR/configs/qml" ]; then
         mkdir -p "$HOME/.local/lib/qt6/qml/org/kde/plasma/core"
         mkdir -p "$HOME/.local/lib/qt6/qml/org/kde/plasma/workspace/calendar"

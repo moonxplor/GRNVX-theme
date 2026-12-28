@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 
 ShellRoot {
@@ -621,9 +622,42 @@ ShellRoot {
         Rectangle {
             anchors.fill: parent
             radius: 8
-            color: "#1e2326"
-            border.color: "#35505a"
+            color: "#091b10"
+            border.color: "#8ca7c080"
             border.width: 1
+
+            Image {
+                id: powerBgImage
+                anchors.fill: parent
+                anchors.margins: 1
+                source: Qt.resolvedUrl("logout-bg.jpg")
+                fillMode: Image.PreserveAspectCrop
+                smooth: true
+                mipmap: true
+                visible: false
+            }
+
+            Rectangle {
+                id: powerBgMask
+                anchors.fill: powerBgImage
+                radius: 7
+                visible: false
+                layer.enabled: true
+            }
+
+            MultiEffect {
+                anchors.fill: powerBgImage
+                source: powerBgImage
+                maskEnabled: true
+                maskSource: powerBgMask
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: 7
+                color: "#a807180d"
+            }
 
             ColumnLayout {
                 id: powerCol
@@ -644,7 +678,7 @@ ShellRoot {
                         Layout.fillWidth: true
                         implicitHeight: 28
                         radius: 4
-                        color: optMouse.containsMouse ? "#2e383c" : "transparent"
+                        color: optMouse.containsMouse ? "#991b5231" : "transparent"
                         Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
                         RowLayout {
@@ -662,7 +696,7 @@ ShellRoot {
                             Text {
                                 text: modelData.name
                                 font.family: "JetBrainsMono Nerd Font"
-                                color: "#d3c6aa"
+                                color: "#e6efe2"
                                 font.pixelSize: 12
                             }
                         }

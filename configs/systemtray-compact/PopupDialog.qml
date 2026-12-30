@@ -10,13 +10,15 @@ import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 
-import org.kde.plasma.workspace.dbus as DBus
+import org.kde.plasma.private.brightnesscontrolplugin
 import org.kde.plasma.private.displayadjuster as Adjuster
 
 PlasmaExtras.Representation {
     id: dialog
 
-    required property DBus.Properties nightLightControl
+    required property ScreenBrightnessControl screenBrightnessControl
+    required property KeyboardBrightnessControl keyboardBrightnessControl
+    required property NightLightItem.NightLightControl nightLightControl
 
     contentItem: PlasmaComponents3.ScrollView {
         id: scrollView
@@ -30,7 +32,7 @@ PlasmaExtras.Representation {
             // --- 1. Brightness Slider (Screen) ---
             Repeater {
                 id: screenBrightnessRepeater
-                model: screenBrightnessControl.displays
+                model: dialog.screenBrightnessControl.displays
 
                 PlasmaComponents3.ItemDelegate {
                     id: screenBrightnessItem
@@ -93,8 +95,72 @@ PlasmaExtras.Representation {
                                 value: screenBrightnessItem.brightness
 
                                 onMoved: {
-                                    screenBrightnessControl.setBrightness(screenBrightnessItem.displayName, Math.round(value))
+                                    dialog.screenBrightnessControl.setBrightness(screenBrightnessItem.displayName, Math.round(value))
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- 1b. Keyboard Brightness Slider (if available) ---
+            PlasmaComponents3.ItemDelegate {
+                id: keyboardBrightnessItem
+                width: brightnessList.width
+                visible: dialog.keyboardBrightnessControl && dialog.keyboardBrightnessControl.isBrightnessAvailable
+                topPadding: 2
+                bottomPadding: 2
+                leftPadding: 4
+                rightPadding: 4
+                background.visible: highlighted
+                highlighted: activeFocus
+                hoverEnabled: false
+
+                contentItem: RowLayout {
+                    spacing: Kirigami.Units.smallSpacing
+
+                    Kirigami.Icon {
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                        Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                        source: "input-keyboard-brightness"
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Kirigami.Units.smallSpacing
+
+                            PlasmaComponents3.Label {
+                                Layout.fillWidth: true
+                                text: i18n("Keyboard Backlight")
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            }
+
+                            PlasmaComponents3.Label {
+                                Layout.alignment: Qt.AlignRight
+                                text: Math.round(dialog.keyboardBrightnessControl.brightnessMax > 0 ? (keyboardBrightnessSlider.value / dialog.keyboardBrightnessControl.brightnessMax * 100) : 0) + "%"
+                                textFormat: Text.PlainText
+                                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            }
+                        }
+
+                        PlasmaComponents3.Slider {
+                            id: keyboardBrightnessSlider
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 22
+                            from: 0
+                            to: dialog.keyboardBrightnessControl.brightnessMax
+                            stepSize: 1
+                            value: dialog.keyboardBrightnessControl.brightness
+
+                            onMoved: {
+                                dialog.keyboardBrightnessControl.brightness = Math.round(value)
                             }
                         }
                     }
@@ -290,16 +356,22 @@ PlasmaExtras.Representation {
                 }
             }
 
-            // --- 5. Optional Night Light ---
+            // --- 5. Optional Keyboard Color ---
+            KeyboardColorItem {
+                id: keyboardColorItem
+                width: brightnessList.width
+                text: i18n("Keyboard Color")
+            }
+
+            // --- 6. Optional Night Light ---
             NightLightItem {
                 id: nightLightItem
                 width: brightnessList.width
                 text: i18n("Night Light")
                 nightLightControl: dialog.nightLightControl
-                visible: dialog.nightLightControl && dialog.nightLightControl.available
             }
 
-            // --- 6. Optional Theme Toggle ---
+            // --- 7. Optional Theme Toggle ---
             DarkModeItem {
                 id: darkModeItem
                 width: brightnessList.width
